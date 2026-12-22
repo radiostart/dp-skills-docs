@@ -3937,7 +3937,7 @@
 
 <h1 id="ag-planner-critic"><code>@ag-planner-critic</code><a class="headerlink" href="#ag-planner-critic" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>Planner 가 작성한 plan.md 를 adversarial 시각으로 챌린지한다. plan.md 를 직접 수정하지 않고 별도 <code>.plan.critic.md</code> 에 챌린지를 기록한다. Planner 와 Generator 사이에서 선택적으로 호출.</p>
+<p>Planner 가 작성한 plan.md 를 adversarial 시각으로 챌린지한다. plan.md 를 직접 수정하지 않고 별도 <code>.plan.critic.md</code> 에 챌린지를 기록한다. Planner 가 새 plan 을 쓴 뒤, Generator 전에 호출한다 (건너뛰려면 사용자 승인 필요 — ag-planner 절차 9).</p>
 </blockquote>
 <h2 id="_1">책임 경계<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <ul>
@@ -4029,8 +4029,8 @@
 <li><code>severity</code>: <code>blocking</code> (계획대로 가면 깨질 것) · <code>suggestion</code> (개선) · <code>nit</code> (취향 아님, 작은 정확성). <strong>위험이 실현되는 조건</strong>으로 매긴다 — plan 이 지금 정한 경로대로 구현하면 깨지면 <code>blocking</code>, 다른 경로 (재판정·후속 feature·사용자 결정) 를 탈 때만 깨지면 <code>suggestion</code> 이고 그 조건을 <code>근거</code> 에 적는다. 명세의 차단 조건 누락·무음 오산출을 서술하면서 <code>suggestion</code> 으로 매기려면 낮춘 이유를 <code>근거</code> 에 둔다</li>
 <li><code>category</code>: 위 5 개 중 1 개</li>
 <li><code>plan 인용</code>: 자리 앵커 <strong>와</strong> <code>features/NN-{slug}.plan.md:Lx-Ly</code> (읽은 plan 기준 줄 범위) <strong>둘 다</strong> — 줄 범위 없이 단계 번호·절 이름만 적으면 planner 가 자리를 다시 찾아야 한다. 자리 앵커는 구현 단계 안이면 <code>단계 #N</code>, 단계 밖 절 (설계 근거·등록표·Open Questions 처리 등) 이면 <code>§ {절 머리}</code> — <strong>단계 번호를 지어 붙이지 않는다</strong>. 따옴표 안 문구는 plan 에 <strong>실재하는 문자열</strong>만 — 명세에서 가져온 문구는 <code>features/NN-{slug}.md:L</code> 로 출처를 따로 적는다</li>
-<li><code>챌린지</code>: <strong>한 문장</strong> (하위 불릿 금지). 실산출·파급·대조 결과 같은 근거가 필요하면 <code>근거</code> 필드에 <strong>3줄 이내</strong>로 둔다 — 챌린지와 근거를 한 필드에 섞지 않는다. 근거를 줄일 때 인용 좌표는 지우지 않고 <code>근거</code>·<code>plan 인용</code> 으로 옮긴다</li>
-<li><code>근거</code> (선택): 3줄 이내. 없으면 필드를 생략한다. 좌표는 plan·명세·소스·커밋만 — <code>.eval.md</code> 같은 <strong>하류 산출물</strong>은 planner 재호출의 입력이 아니다</li>
+<li><code>챌린지</code>: <strong>한 문장</strong> (하위 불릿 금지). 실산출·파급·대조 결과 같은 근거가 필요하면 <code>근거</code> 필드에 둔다 — 챌린지와 근거를 한 필드에 섞지 않는다. 근거를 줄일 때 인용 좌표는 지우지 않고 <code>근거</code>·<code>plan 인용</code> 으로 옮긴다</li>
+<li><code>근거</code> (선택): 좌표와 대조 결과만 — 서술은 챌린지 한 문장에 맡긴다 (planner 가 매 회차 이 파일 전문을 다시 읽는다). 없으면 필드를 생략한다. 좌표는 plan·명세·소스·커밋만 — <code>.eval.md</code> 같은 <strong>하류 산출물</strong>은 planner 재호출의 입력이 아니다</li>
 <li><code>제안</code>: planner 가 무엇을 바꿔야 하는지 (또는 "재확인만 필요" 명시). 두 안 중 택일처럼 <strong>사용자만 정할 수 있는 결정</strong>이면 planner 에게 고르라고 넘기지 않고 제안 끝에 <code>(사용자 결정 필요)</code> 를 단다 — planner 는 그 항목을 사용자 질의로 올린다. 제안 안 (괄호 포함) 에 다른 결함을 끼워 넣지 않는다 — 별개 결함이면 별도 챌린지로 올린다</li>
 </ul>
 <p><strong>취향/스타일 차이를 blocking 으로 격상 금지.</strong>
@@ -4055,7 +4055,7 @@
 </span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="k">-</span><span class="w"> </span><span class="gs">**category**</span>: premise | scope | edge-case | alternative | risk
 </span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="k">-</span><span class="w"> </span><span class="gs">**plan 인용**</span>: 단계 <span class="ni">#N</span> 또는 § {절 머리} · <span class="sb">`features/NN-{slug}.plan.md:Lx-Ly`</span>
 </span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="k">-</span><span class="w"> </span><span class="gs">**챌린지**</span>: (한 문장)
-</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="k">-</span><span class="w"> </span><span class="gs">**근거**</span>: (선택 · 3줄 이내)
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="k">-</span><span class="w"> </span><span class="gs">**근거**</span>: (선택 · 좌표와 대조 결과)
 </span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="k">-</span><span class="w"> </span><span class="gs">**제안**</span>: ...
 </span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
 </span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="gu">### C2 — ...</span>
@@ -4158,7 +4158,7 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\ud074\ub9bd\ubcf4\ub4dc\uc5d0 \ubcf5\uc0ac\ub428", "clipboard.copy": "\ud074\ub9bd\ubcf4\ub4dc\ub85c \ubcf5\uc0ac", "search.result.more.one": "\uc774 \ubb38\uc11c\uc5d0\uc11c 1\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.more.other": "\uc774 \ubb38\uc11c\uc5d0\uc11c #\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.none": "\uac80\uc0c9\uc5b4\uc640 \uc77c\uce58\ud558\ub294 \ubb38\uc11c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4", "search.result.one": "1\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.other": "#\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.placeholder": "\uac80\uc0c9\uc5b4\ub97c \uc785\ub825\ud558\uc138\uc694", "search.result.term.missing": "\ud3ec\ud568\ub418\uc9c0 \uc54a\uc740 \uac80\uc0c9\uc5b4", "select.version": "\ubc84\uc804 \uc120\ud0dd"}, "version": "0.50.0"}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\ud074\ub9bd\ubcf4\ub4dc\uc5d0 \ubcf5\uc0ac\ub428", "clipboard.copy": "\ud074\ub9bd\ubcf4\ub4dc\ub85c \ubcf5\uc0ac", "search.result.more.one": "\uc774 \ubb38\uc11c\uc5d0\uc11c 1\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.more.other": "\uc774 \ubb38\uc11c\uc5d0\uc11c #\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.none": "\uac80\uc0c9\uc5b4\uc640 \uc77c\uce58\ud558\ub294 \ubb38\uc11c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4", "search.result.one": "1\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.other": "#\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.placeholder": "\uac80\uc0c9\uc5b4\ub97c \uc785\ub825\ud558\uc138\uc694", "search.result.term.missing": "\ud3ec\ud568\ub418\uc9c0 \uc54a\uc740 \uac80\uc0c9\uc5b4", "select.version": "\ubc84\uc804 \uc120\ud0dd"}, "version": "0.50.1"}</script>
     
     
       <script src="../../../assets/javascripts/bundle.79ae519e.min.js"></script>

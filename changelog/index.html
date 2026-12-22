@@ -3801,6 +3801,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#v0501" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v0.50.1
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v0500" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4341,6 +4352,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#v0501" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v0.50.1
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v0500" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4874,6 +4896,11 @@
 체크아웃은 해당 폴더에서 <code>--scope project</code> 로 따로</strong> 갱신해야 합니다.
 적용에는 재시작이 필요합니다.</p>
 </div>
+<h2 id="v0501">v0.50.1<a class="headerlink" href="#v0501" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong><code>@ag-planner-critic</code> 를 건너뛰려면 사용자 승인이 필요하다는 점이 설명에도 드러납니다</strong> — 에이전트 설명이 "Planner 와 Generator 사이에서 선택적으로 호출" 이라, planner 안내 (건너뛰려면 사용자 승인) · run-cycle (필수) 과 어긋나 있었습니다. 설명을 "Generator 전에 호출, 건너뛰려면 사용자 승인" 으로 맞췄습니다. 동작은 바뀌지 않습니다</li>
+<li>에이전트·스킬 본문에서 지난 버전과의 비교 서사·겹친 강조·분량 숫자 상한을 걷어내고 규칙과 이유만 남겼습니다. 규칙과 게이트는 그대로입니다</li>
+</ul>
 <h2 id="v0500">v0.50.0<a class="headerlink" href="#v0500" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>결함 수정의 회귀 테스트가 "수정 전에 실패했는지" 를 확인합니다</strong> — QA·이슈 사이클에서 회귀 재현 테스트는 지금까지 수정 <em>후</em>에만 돌아서, 수정 전에도 통과하는 (= 결함을 잡지 못하는) 테스트로도 READY 가 났습니다. 이제 planner 가 회귀 테스트 스텝을 수정 스텝 앞에 두고 기대 실패를 적고, generator 는 수정 전에 테스트를 돌려 <code>[Before]</code> 실패를 plan 에 기록한 뒤 수정합니다. 수정 전에 통과하면 테스트를 고치고, 그래도 실패시킬 수 없으면 원인 가설을 의심해 수정하지 않고 멈춥니다. evaluator 는 <code>[Before]</code> (TDD 면 <code>[Red]</code>) 기록이 없으면 <code>test_run: fail</code> 로 반려하고, <code>verify-report-lint.py</code> 는 qa·issue 의 <code>test_run: pass</code> 근거에 <code>fail-before:</code> 가 없으면 위반으로 봅니다. 테스트로 재현할 수 없는 결함은 <code>재현 불가: 사유</code> 를 남기면 통과합니다</li>
@@ -5177,7 +5204,7 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.suggest", "search.highlight"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\ud074\ub9bd\ubcf4\ub4dc\uc5d0 \ubcf5\uc0ac\ub428", "clipboard.copy": "\ud074\ub9bd\ubcf4\ub4dc\ub85c \ubcf5\uc0ac", "search.result.more.one": "\uc774 \ubb38\uc11c\uc5d0\uc11c 1\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.more.other": "\uc774 \ubb38\uc11c\uc5d0\uc11c #\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.none": "\uac80\uc0c9\uc5b4\uc640 \uc77c\uce58\ud558\ub294 \ubb38\uc11c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4", "search.result.one": "1\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.other": "#\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.placeholder": "\uac80\uc0c9\uc5b4\ub97c \uc785\ub825\ud558\uc138\uc694", "search.result.term.missing": "\ud3ec\ud568\ub418\uc9c0 \uc54a\uc740 \uac80\uc0c9\uc5b4", "select.version": "\ubc84\uc804 \uc120\ud0dd"}, "version": "0.50.0"}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.suggest", "search.highlight"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\ud074\ub9bd\ubcf4\ub4dc\uc5d0 \ubcf5\uc0ac\ub428", "clipboard.copy": "\ud074\ub9bd\ubcf4\ub4dc\ub85c \ubcf5\uc0ac", "search.result.more.one": "\uc774 \ubb38\uc11c\uc5d0\uc11c 1\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.more.other": "\uc774 \ubb38\uc11c\uc5d0\uc11c #\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.none": "\uac80\uc0c9\uc5b4\uc640 \uc77c\uce58\ud558\ub294 \ubb38\uc11c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4", "search.result.one": "1\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.other": "#\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.placeholder": "\uac80\uc0c9\uc5b4\ub97c \uc785\ub825\ud558\uc138\uc694", "search.result.term.missing": "\ud3ec\ud568\ub418\uc9c0 \uc54a\uc740 \uac80\uc0c9\uc5b4", "select.version": "\ubc84\uc804 \uc120\ud0dd"}, "version": "0.50.1"}</script>
     
     
       <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>

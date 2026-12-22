@@ -3841,7 +3841,7 @@
 <hr />
 <h2 id="_3">작업 절차<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <h3 id="1">1. 변경 범위 수집<a class="headerlink" href="#1" title="Permanent link">&para;</a></h3>
-<p><code>base</code> 미지정 시 <strong><code>/dp-skills:pr</code> 와 동일한 우선순위 체인</strong>으로 결정한다 (0.23.2 통일 — 종전 "origin/HEAD 또는 config" 는 순서 모호 + state 미참조로, <code>pr_base_branch</code> 가 project/* 인 프로젝트에서 누적 변경 전체를 리뷰하는 범위 왜곡이 있었다):</p>
+<p><code>base</code> 미지정 시 <strong><code>/dp-skills:pr</code> 와 동일한 우선순위 체인</strong>으로 결정한다 — state 의 <code>pr_base_branch</code> 를 먼저 봐야 project/* 가지에서 리뷰 범위가 PR 범위와 같아진다:</p>
 <ol>
 <li>활성 프로젝트 <code>.agent-state.yml</code> 의 <code>pr_base_branch</code></li>
 <li><code>workspace/{TEAM}/context/team.config.md</code> 의 <code>pr_default_base</code></li>
@@ -3870,7 +3870,7 @@
 <p><strong>언어별 룰 (<code>{lang}.md</code>) 은 워크스페이스에서만 로드</strong> — 플러그인은 언어 중립이며 언어 룰을 ship 하지 않는다. 빈 형식만 필요하면 <code>${CLAUDE_PLUGIN_ROOT}/skills/context/lifecycle/setup/templates/code-review.lang.md.template</code>, 사전 작성된 예시가 필요하면 <code>${CLAUDE_PLUGIN_ROOT}/examples/code-review/{lang}.md</code> 를 복사. 워크스페이스에 <code>{lang}.md</code> 부재 시 처리는 축 2 #3 및 출력 § 언어 룰 부재 보강 참조.</p>
 <p>팀 명: <code>cat workspace/TEAM.md | head -1</code>. 도메인: 활성 프로젝트의 <code>.agent-state.yml</code> 의 <code>domain</code> 키 또는 <code>project.md</code> 제한사항. 활성 프로젝트 없거나 domain 미식별 → scope 로드 skip (workspace-less 모드).</p>
 <h3 id="4-5">4. 검토 5축 실행<a class="headerlink" href="#4-5" title="Permanent link">&para;</a></h3>
-<p><strong>스코프 분기 (오케스트레이션용):</strong> <code>--axis</code> 가 주어지면 나열된 축만 실행한다 (slug→축: <code>cross-cutting</code>→1·<code>lang</code>→2·<code>hunk</code>→3·<code>callers</code>→4·<code>missing</code>→5). <code>--files</code> 가 주어지면 1단계 변경 범위 수집을 해당 파일로 한정한다. <strong>둘 다 미지정이면 종전대로 전체 변경 파일에 5축 전부 실행</strong> — 멘션 직접 호출 동작 불변.</p>
+<p><strong>스코프 분기 (오케스트레이션용):</strong> <code>--axis</code> 가 주어지면 나열된 축만 실행한다 (slug→축: <code>cross-cutting</code>→1·<code>lang</code>→2·<code>hunk</code>→3·<code>callers</code>→4·<code>missing</code>→5). <code>--files</code> 가 주어지면 1단계 변경 범위 수집을 해당 파일로 한정한다. <strong>둘 다 미지정이면 전체 변경 파일에 5축 전부 실행한다.</strong></p>
 <p>각 축은 evaluator 책임 영역과 <strong>명시적으로 분리</strong>. 침범 시 self-correct.</p>
 <h4 id="1-cross-cutting-out-evaluator">축 1 — cross-cutting 일관성 (out: 요구사항 매핑 = evaluator)<a class="headerlink" href="#1-cross-cutting-out-evaluator" title="Permanent link">&para;</a></h4>
 <p>여러 feature·hotfix 누적 변경의 패턴 어긋남 검사:</p>
@@ -3881,7 +3881,7 @@
 </ol>
 <h4 id="2-out-rules">축 2 — 언어별 규약 (out: rules 미명시 취향)<a class="headerlink" href="#2-out-rules" title="Permanent link">&para;</a></h4>
 <ol>
-<li>로드된 <code>review/{lang}.md</code> 의 grep-friendly 룰을 <code>Grep -n -E</code> 로 변경 파일에 매칭. <strong>정규식 방언은 ERE/ripgrep 호환만</strong> — look-around (<code>(?!...)</code> 등)·backreference 는 매칭 엔진이 지원하지 않아 파스 에러가 난다. 룰이 파스 에러를 내면 해당 룰을 judgment-based 로 강등해 직접 판정하고, REPORT <code>scope_skipped</code> 에 <code>regex 비호환 룰: {룰}</code> 기재 + 룰 파일 수정 권고를 남긴다 (0.23.1 감사: 실사용 ruby.md 에 PCRE lookahead 룰 존재)</li>
+<li>로드된 <code>review/{lang}.md</code> 의 grep-friendly 룰을 <code>Grep -n -E</code> 로 변경 파일에 매칭. <strong>정규식 방언은 ERE/ripgrep 호환만</strong> — look-around (<code>(?!...)</code> 등)·backreference 는 매칭 엔진이 지원하지 않아 파스 에러가 난다. 룰이 파스 에러를 내면 해당 룰을 judgment-based 로 강등해 직접 판정하고, REPORT <code>scope_skipped</code> 에 <code>regex 비호환 룰: {룰}</code> 기재 + 룰 파일 수정 권고를 남긴다</li>
 <li>judgment-based 룰은 hunk 를 Read 하고 직접 판정</li>
 <li><strong>워크스페이스에 <code>{lang}.md</code> 부재 시</strong> → 축 2 축소 실행 + <code>scope_skipped</code> 에 "언어 규약 파일 없음 — 축 2 축소" 기재 + 출력 § 언어 룰 부재 보강 적용.</li>
 </ol>
@@ -3893,8 +3893,8 @@
 </ol>
 <h4 id="4">축 4 — 호출자·유사 패턴 자율 탐색<a class="headerlink" href="#4" title="Permanent link">&para;</a></h4>
 <ol>
-<li>변경된 public 심볼 (함수·메서드·클래스·export) 각각에 대해 <code>Grep -r "{심볼}"</code>. <strong>여러 심볼이면 Grep 호출을 한 메시지에 묶어 parallel 로 보낸다</strong> (read-only · 순서 의존 없음).</li>
-<li>호출자 N≥1 → 가장 큰 호출자 파일 상위 1~3 개 Read (1 홉 제한, <a href="https://github.com/dealicious-inc/deali-skills-plugin/blob/main/dp-skills/skills/context/domain/scope-exploration.md"><code>scope-exploration.md</code></a>). <strong>Read 도 한 메시지에 fan-out</strong> — 큰 PR 의 호출자 탐색이 sequential 이면 wall-clock 만 늘어난다.</li>
+<li>변경된 public 심볼 (함수·메서드·클래스·export) 각각에 대해 <code>Grep -r "{심볼}"</code>.</li>
+<li>호출자 N≥1 → 가장 큰 호출자 파일 상위 1~3 개 Read (1 홉 제한, <a href="https://github.com/dealicious-inc/deali-skills-plugin/blob/main/dp-skills/skills/context/domain/scope-exploration.md"><code>scope-exploration.md</code></a>).</li>
 <li>새 시그니처·동작이 호출자와 호환 불가하면 지적</li>
 <li>호출자 자체의 별개 버그는 무시</li>
 </ol>
@@ -3993,7 +3993,7 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\ud074\ub9bd\ubcf4\ub4dc\uc5d0 \ubcf5\uc0ac\ub428", "clipboard.copy": "\ud074\ub9bd\ubcf4\ub4dc\ub85c \ubcf5\uc0ac", "search.result.more.one": "\uc774 \ubb38\uc11c\uc5d0\uc11c 1\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.more.other": "\uc774 \ubb38\uc11c\uc5d0\uc11c #\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.none": "\uac80\uc0c9\uc5b4\uc640 \uc77c\uce58\ud558\ub294 \ubb38\uc11c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4", "search.result.one": "1\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.other": "#\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.placeholder": "\uac80\uc0c9\uc5b4\ub97c \uc785\ub825\ud558\uc138\uc694", "search.result.term.missing": "\ud3ec\ud568\ub418\uc9c0 \uc54a\uc740 \uac80\uc0c9\uc5b4", "select.version": "\ubc84\uc804 \uc120\ud0dd"}, "version": "0.50.0"}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\ud074\ub9bd\ubcf4\ub4dc\uc5d0 \ubcf5\uc0ac\ub428", "clipboard.copy": "\ud074\ub9bd\ubcf4\ub4dc\ub85c \ubcf5\uc0ac", "search.result.more.one": "\uc774 \ubb38\uc11c\uc5d0\uc11c 1\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.more.other": "\uc774 \ubb38\uc11c\uc5d0\uc11c #\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.none": "\uac80\uc0c9\uc5b4\uc640 \uc77c\uce58\ud558\ub294 \ubb38\uc11c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4", "search.result.one": "1\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.other": "#\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.placeholder": "\uac80\uc0c9\uc5b4\ub97c \uc785\ub825\ud558\uc138\uc694", "search.result.term.missing": "\ud3ec\ud568\ub418\uc9c0 \uc54a\uc740 \uac80\uc0c9\uc5b4", "select.version": "\ubc84\uc804 \uc120\ud0dd"}, "version": "0.50.1"}</script>
     
     
       <script src="../../../assets/javascripts/bundle.79ae519e.min.js"></script>
