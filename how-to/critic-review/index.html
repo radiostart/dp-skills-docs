@@ -4052,6 +4052,7 @@
 <li>전제·범위·엣지케이스에 <strong>불확실성</strong> 이 있을 때</li>
 </ul>
 <p>오타·상수 변경 같은 trivial 한 작업에서는 <strong>스킵해도 됩니다</strong>. critic 은 수동 사이클에서 planner 와 generator 사이의 <em>선택적</em> 단계입니다. 단 <strong><code>/dp-skills:run-cycle</code> (HOTL 기본 모드, 0.26.0) 에서는 필수 판정자</strong>입니다 — plan 사전 승인을 대체하는 게이트로 자동 호출되고, 합의표는 <code>critic-lint</code> 의 결정론 검증을 거칩니다.</p>
+<p>사이클 자체를 쓸지는 <a href="../../explanation/agent-flow/#when-to-use">사이클을 쓸 때와 바로 구현할 때</a> 를 참고하세요.</p>
 <h2 id="_2">전제<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>@ag-planner</code> 가 이미 실행돼 <code>features/NN-*.plan.md</code> 가 있을 것</li>
