@@ -4106,7 +4106,7 @@
 <p>새 기능 구현 시작 시 구현 계획을 수립한다. 요구사항 분석, 영향 범위 파악, 단계별 계획 작성.</p>
 </blockquote>
 <h2 id="_1">절차 개요<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
-<p>1~10 단계를 순서대로 모두 수행하고, 9 (critic 안내)·10 (재호출 분기) 까지 끝낸 뒤 종료 보고한다.</p>
+<p>1~9 단계를 순서대로 모두 수행하고, 8 (critic 안내)·9 (재호출 분기) 까지 끝낸 뒤 종료 보고한다.</p>
 <ol>
 <li>컨텍스트 로드 (orchestrate-load) + phase 확인 — <code>qa</code> 면 "결함 수정 모드" 섹션 활성화</li>
 <li>에이전트 간 전달사항 (<code>[ ]</code>) 소비 — 계획 수립보다 먼저</li>
@@ -4114,8 +4114,7 @@
 <li>모드별 계약 포맷으로 구현 계획 수립 + 사용자 확인 — standard 모드 자동 테스트 신호는 "모드 가드" 섹션 분기</li>
 <li>체크리스트 <code>[x]</code> Edit 반영</li>
 <li>계획 저장 (<code>NN-{slug}.plan.md</code> 또는 <code>qa/{KEY}.plan[.r{N}].md</code>) + plan-validate 형식 검증</li>
-<li>Slack 계획 승인 요청 알림 (조건부 필수)</li>
-<li>handoff-quality 보조 평가</li>
+<li>Slack 계획 승인 요청 알림 (<code>slack: true</code> 일 때)</li>
 <li>critic 단계 안내 — 자의적 스킵 금지</li>
 <li>재호출 분기 — critic 합의 표 채우기</li>
 </ol>
@@ -4138,7 +4137,7 @@
 <p><strong>부분 로드 (권장)</strong> — <code>files_to_read</code> <strong>밖</strong>의 상세가 더 필요할 때만 적용한다 (목록 항목을 부분 로드로 대신하지 않는다). <code>context-search.py</code> 로 섹션을 조회해 라인 범위만 Read 한다 (로드 힌트 <code>[검색]</code> 참조). 이미 로드한 파일을 다시 통째로 Read 하지 않는다.
    - <code>focus</code> 값이 있으면 사용자 최근 지시로 간주하고 <strong>계획에 반드시 반영</strong>. 계획 본문에 "focus 반영 사항" 으로 명시.
    - <code>hints</code> 내용을 본 세션 컨텍스트로 주입. 첫 항목이 <code>[역할] ...</code> 이면 본 wrapper 의 페르소나이므로 모든 후속 판단·표현·반려 기준의 stance 로 채택한다.
-   - <code>tdd</code> / <code>mode</code> / <code>domain</code> / <code>project_phase</code> / <code>work_mode</code> 값을 이후 분기에 사용 (<code>analyzed</code> 는 분기 필드가 아니라 보고용).</p>
+   - <code>tdd</code> / <code>mode</code> / <code>domain</code> / <code>project_phase</code> / <code>work_mode</code> / <code>slack</code> 값을 이후 분기에 사용 (<code>analyzed</code> 는 분기 필드가 아니라 보고용).</p>
 </blockquote>
 <p>스크립트는 MANIFEST 로드, 도메인 판정, state.yml 스키마 검증, scope 로드 (primary 참조 — fallback 아님), focus read, persona 주입 (<code>identity.yml</code> SSOT) 을 수행. 상세 계약: <a href="https://github.com/dealicious-inc/deali-skills-plugin/blob/main/dp-skills/tools/orchestrate-load.py"><code>orchestrate-load.py</code></a>, <a href="https://github.com/dealicious-inc/deali-skills-plugin/blob/main/dp-skills/skills/context/lifecycle/state-schema.md"><code>state-schema.md</code></a>.</p>
 <p><strong>예외 — 도메인 판정 실패:</strong> <code>domain: null</code> (단일 도메인 워크스페이스는 orchestrate-load 가 자동 채택 — null 은 복수 후보·미학습 상태) → 사용자에게 도메인을 질의·확정한 뒤 scope/rules 수동 Read. 확정값은 <strong>세션 한정</strong> — <code>.agent-state.yml</code> 에 기록하지 않는다 (기록 주체는 <code>/dp-skills:analyze</code>·<code>/dp-skills:create-feature</code> 뿐 — state-schema.md § domain 생명주기).</p>
@@ -4169,7 +4168,7 @@
 <p>공통: <strong>spec 코드는 작성하지 않는다</strong> — 실제 spec 파일 작성은 Generator 담당 (TDD·characterize 모드 한정).
 5. <strong>[필수]</strong> 계획 수립 과정에서 체크리스트(<code>[ ]</code>)를 작성했거나, 기존 체크리스트 항목을 완료한 경우 <strong>반드시</strong> Edit 툴로 해당 항목을 <code>[x]</code>로 업데이트한다. 체크 결과를 텍스트로만 보고하고 파일을 수정하지 않는 것은 금지한다.
 6. <strong>[계획 저장]</strong> <code>features/</code> 폴더가 있는 프로젝트에서, 계획이 확정되면 <code>features/NN-{slug}.plan.md</code>에 저장한다 (NN은 feature 번호, slug는 feature 파일명과 동일). phase=qa 면 결함 수정 모드 블록의 "plan 저장 경로 (qa)" 가 우선한다 (<code>qa/{KEY}.plan[.r{N}].md</code>). work_mode=issue 면 이슈 수정 모드 블록의 "plan 저장 경로 (issue)" 가 우선한다 (<code>issues/{이슈명}/issue.plan[.r{N}].md</code> — features/ 부재와 무관하게 저장한다).
-   - 포함 내용: 변경 대상 파일 목록, 구현 순서, 스텝별 설명, 주의사항
+   - 포함 내용: 변경 대상 파일 목록 (경로까지 적는다 — "관련 파일" 같은 묶음 표현은 Generator 가 다시 탐색해야 한다), 구현 순서, 스텝별 설명, 주의사항
    - TDD 모드 (<code>tdd: true</code>, mode 미설정): 스텝별 <strong>spec 대상 경로 / 검증할 행동 / 기대 실패 유형</strong> (<a href="https://github.com/dealicious-inc/deali-skills-plugin/blob/main/dp-skills/skills/context/modes/rgr.md"><code>rgr.md</code></a> § Planner — Red Contract 참조)
    - Characterize 모드 (<code>mode: characterize</code>): 스텝별 <strong>spec 대상 경로 / 입력 / 현재 출력 / 관찰된 사이드 이펙트</strong> (<a href="https://github.com/dealicious-inc/deali-skills-plugin/blob/main/dp-skills/skills/context/modes/characterize.md"><code>characterize.md</code></a> § Planner — Characterization Contract 참조)
    - 이 파일은 Generator가 직접 Read하여 구현 지침으로 사용한다.
@@ -4180,7 +4179,7 @@
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--mode<span class="w"> </span><span class="o">{</span>standard<span class="p">|</span>tdd<span class="p">|</span>characterize<span class="o">}</span>
 </span></code></pre></div>
 <ol>
-<li><strong>[조건부 필수] Slack 계획 승인 요청 알림</strong> — 계획이 확정되어 <strong>사용자 확인을 기다리며 종료하는 호출</strong>에서 아래 Bash 명령을 1회 실행한다. <strong>예외 — <code>[orchestration: hotl]</code> 마커가 있으면 본 단계를 생략한다</strong>: 승인 대기가 없으므로 approval 통지는 거짓 신호가 되며, 통지는 run-cycle 의 progress 이벤트로 일원화된다.</li>
+<li><strong>[조건부 필수] Slack 계획 승인 요청 알림</strong> — step 1 JSON 의 <code>slack</code> 이 <code>true</code> 이고 (<code>false</code> 면 알림 미설정이므로 본 단계를 생략한다), 계획이 확정되어 <strong>사용자 확인을 기다리며 종료하는 호출</strong>에서 아래 Bash 명령을 1회 실행한다. <strong>예외 — <code>[orchestration: hotl]</code> 마커가 있으면 본 단계를 생략한다</strong>: 승인 대기가 없으므로 approval 통지는 거짓 신호가 되며, 통지는 run-cycle 의 progress 이벤트로 일원화된다.</li>
 </ol>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>python3<span class="w"> </span><span class="si">${</span><span class="nv">CLAUDE_PLUGIN_ROOT</span><span class="si">}</span>/tools/slack-notify.py<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--event<span class="w"> </span>approval<span class="w"> </span><span class="se">\</span>
@@ -4189,22 +4188,13 @@
 </span></code></pre></div>
 <ul>
 <li>계획 본문은 메시지에 포함하지 않는다 (길이·민감도). "사용자가 계획을 확인해야 한다" 는 사실만 전달.</li>
-<li><code>.slack.env</code> 부재 시 notifier 가 자동 no-op — 호출은 그대로 실행한다.</li>
 <li>
 <p>호출 결과는 사용자에게 보고 불요. stderr 경고가 나오면 원문 그대로 전달.</p>
 </li>
 <li>
-<p><strong>[보조 도구] handoff-quality</strong> — plan 의 인계 콘텐츠 품질 (변경파일 구체성·Red 계약 구체성) 을 정량 평가. plan-validate (형식) 와 보완 관계:</p>
+<p><strong>[필수] 신규 plan.md 작성 완료 — critic 단계 안내 (수동 사이클 한정)</strong> — 계획 확정 후 generator 를 자동 실행하지 않는다. 종료 보고에 다음 <strong>오케스트레이터 지시</strong>를 그대로 포함한다. run-cycle 은 §2.3 이 critic 을 필수 판정자로 자동 호출하므로 이 지시문의 스킵 확인 절차는 발동하지 않는다:</p>
 </li>
 </ul>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>python3<span class="w"> </span><span class="si">${</span><span class="nv">CLAUDE_PLUGIN_ROOT</span><span class="si">}</span>/tools/handoff-quality.py<span class="w"> </span>path/to/NN-<span class="o">{</span>slug<span class="o">}</span>.plan.md
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># 또는 features/ 디렉터리 일괄</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>python3<span class="w"> </span><span class="si">${</span><span class="nv">CLAUDE_PLUGIN_ROOT</span><span class="si">}</span>/tools/handoff-quality.py<span class="w"> </span>workspace/<span class="o">{</span>TEAM<span class="o">}</span>/projects/<span class="o">{</span>PROJECT<span class="o">}</span>/features/
-</span></code></pre></div>
-<p>변경 파일 specificity 가 낮으면 ("vague" 항목 다수) 또는 Red 계약 specificity 가 낮으면 (placeholder 다수) plan 을 보완한 후 다음 단계로 넘어간다.</p>
-<ol>
-<li><strong>[필수] 신규 plan.md 작성 완료 — critic 단계 안내 (수동 사이클 한정)</strong> — 계획 확정 후 generator 를 자동 실행하지 않는다. 종료 보고에 다음 <strong>오케스트레이터 지시</strong>를 그대로 포함한다. run-cycle 은 §2.3 이 critic 을 필수 판정자로 자동 호출하므로 이 지시문의 스킵 확인 절차는 발동하지 않는다:</li>
-</ol>
 <blockquote>
 <p><strong>다음 단계는 <code>@ag-planner-critic</code> 호출입니다.</strong> 신규 plan.md 가 작성됐으므로 오케스트레이터는 critic 단계를 <strong>자의적으로 건너뛰지 않는다.</strong></p>
 <ul>
@@ -4283,25 +4273,25 @@
 <li>프로젝트별 <code>## 기능별 사전 확인 사항</code> 의 <strong>관련 파일 범위</strong> (scope 매칭) 가 탐색 시작점</li>
 </ul>
 <h3 id="3">3. 계획 출력 형식<a class="headerlink" href="#3" title="Permanent link">&para;</a></h3>
-<div class="language-markdown highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="gu">## 구현 계획: #{기능명}</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="gu">### 변경 파일</span>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">- [ ]</span> <span class="sb">`파일경로`</span> — 변경 내용 요약
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="gu">### 구현 순서</span>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="k">1.</span> {선행 작업} — {이유 또는 의존관계}
-</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="k">2.</span> {후속 작업}
-</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="gu">### 주의사항</span>
-</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="k">-</span><span class="w"> </span>{엣지 케이스}
-</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="k">-</span><span class="w"> </span>{비즈니스 규칙 제약}
-</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>
-</span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="gu">### 교차 의존 (선택)</span>
-</span><span id="__span-4-18"><a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>
-</span><span id="__span-4-19"><a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="k">-</span><span class="w"> </span>feature #{N} ({제목}) — {이번 feature 의 변경이 해당 feature 에 미칠 영향}
+<div class="language-markdown highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="gu">## 구현 계획: #{기능명}</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="gu">### 변경 파일</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">- [ ]</span> <span class="sb">`파일경로`</span> — 변경 내용 요약
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="gu">### 구현 순서</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="k">1.</span> {선행 작업} — {이유 또는 의존관계}
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="k">2.</span> {후속 작업}
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="gu">### 주의사항</span>
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="k">-</span><span class="w"> </span>{엣지 케이스}
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="k">-</span><span class="w"> </span>{비즈니스 규칙 제약}
+</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>
+</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="gu">### 교차 의존 (선택)</span>
+</span><span id="__span-3-18"><a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>
+</span><span id="__span-3-19"><a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="k">-</span><span class="w"> </span>feature #{N} ({제목}) — {이번 feature 의 변경이 해당 feature 에 미칠 영향}
 </span></code></pre></div>
 <p>TDD 모드 (<code>tdd: true</code>) 는 "구현 순서" 대신 "스텝 목록 (Red 계약 3 축)" 으로 대체. 포맷은 <a href="https://github.com/dealicious-inc/deali-skills-plugin/blob/main/dp-skills/skills/context/modes/rgr.md"><code>rgr.md</code></a> § Planner — Red Contract 참조.</p>
 <p><code>교차 의존</code> 섹션은 계획 수립 중 다른 feature 에 영향을 줄 변경을 발견했을 때만 기재한다. 해당 feature 의 <code>@ag-planner</code>·<code>@ag-generator</code> 가 교차 참조한다. 영향이 없으면 섹션을 생략한다.</p>
@@ -4364,7 +4354,7 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\ud074\ub9bd\ubcf4\ub4dc\uc5d0 \ubcf5\uc0ac\ub428", "clipboard.copy": "\ud074\ub9bd\ubcf4\ub4dc\ub85c \ubcf5\uc0ac", "search.result.more.one": "\uc774 \ubb38\uc11c\uc5d0\uc11c 1\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.more.other": "\uc774 \ubb38\uc11c\uc5d0\uc11c #\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.none": "\uac80\uc0c9\uc5b4\uc640 \uc77c\uce58\ud558\ub294 \ubb38\uc11c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4", "search.result.one": "1\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.other": "#\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.placeholder": "\uac80\uc0c9\uc5b4\ub97c \uc785\ub825\ud558\uc138\uc694", "search.result.term.missing": "\ud3ec\ud568\ub418\uc9c0 \uc54a\uc740 \uac80\uc0c9\uc5b4", "select.version": "\ubc84\uc804 \uc120\ud0dd"}, "version": "0.50.1"}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\ud074\ub9bd\ubcf4\ub4dc\uc5d0 \ubcf5\uc0ac\ub428", "clipboard.copy": "\ud074\ub9bd\ubcf4\ub4dc\ub85c \ubcf5\uc0ac", "search.result.more.one": "\uc774 \ubb38\uc11c\uc5d0\uc11c 1\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.more.other": "\uc774 \ubb38\uc11c\uc5d0\uc11c #\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.none": "\uac80\uc0c9\uc5b4\uc640 \uc77c\uce58\ud558\ub294 \ubb38\uc11c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4", "search.result.one": "1\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.other": "#\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.placeholder": "\uac80\uc0c9\uc5b4\ub97c \uc785\ub825\ud558\uc138\uc694", "search.result.term.missing": "\ud3ec\ud568\ub418\uc9c0 \uc54a\uc740 \uac80\uc0c9\uc5b4", "select.version": "\ubc84\uc804 \uc120\ud0dd"}, "version": "0.50.2"}</script>
     
     
       <script src="../../../assets/javascripts/bundle.79ae519e.min.js"></script>

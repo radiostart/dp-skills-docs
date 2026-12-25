@@ -4136,8 +4136,8 @@
 승인 게이트 (plan 사전 승인·재개 재승인) 를 켠다. per-invocation
 플래그다 — 상태 파일에 저장되지 않으므로 (stateless) 정지 후 재실행 시 재지정한다.)</p>
 <h2 id="_1">사전 확인<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
-<p><a href="https://github.com/dealicious-inc/deali-skills-plugin/blob/main/dp-skills/skills/context/shared/preamble.md">preamble.md</a> <strong>P-1</strong>(진행 보드 선로딩) · <strong>P1</strong>(팀) ·
-<strong>P2</strong>(활성 project) 수행. 활성 project 없으면 P2 메시지로 종료. <code>.agent-state.yml</code>
+<p><a href="https://github.com/dealicious-inc/deali-skills-plugin/blob/main/dp-skills/skills/context/shared/preamble.md">preamble.md</a> <strong>P1</strong>(팀) · <strong>P2</strong>(활성 project)
+수행. 활성 project 없으면 P2 메시지로 종료. <code>.agent-state.yml</code>
 의 <code>phase</code> 가 <code>qa</code> 면 "run-cycle 은 development phase 전용" 안내 후 종료.</p>
 <h2 id="1-projectmd">1. 큐 구성 (project.md 파생)<a class="headerlink" href="#1-projectmd" title="Permanent link">&para;</a></h2>
 <ol>
@@ -4148,12 +4148,13 @@
 <li>큐가 비면 → <code>"신규 작업 없음 (모든 목표 완료)"</code> 출력 후 종료.</li>
 <li>큐를 표시하고 <strong>확인 없이 즉시 시작한다</strong> — 본 스킬은 사용자 명시 호출
    전용 (description 발동 조건) 이므로 스킬 호출 자체가 진행 의도다.
-   시작 시 Slack 통지 1회:</li>
+   <code>workspace/{TEAM}/projects/{PROJECT}/.slack.env</code> 존재 여부를 이때 1회 확인한다
+   (내용은 읽지 않는다) — 있으면 시작 통지를 보내고, 없으면 이하 모든 Slack
+   통지 (progress·approval) 를 생략한다:</li>
 </ol>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python3<span class="w"> </span><span class="si">${</span><span class="nv">CLAUDE_PLUGIN_ROOT</span><span class="si">}</span>/tools/slack-notify.py<span class="w"> </span>--event<span class="w"> </span>progress<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--workspace<span class="w"> </span>workspace<span class="w"> </span>--message<span class="w"> </span><span class="s2">&quot;run-cycle 시작: {큐 요약 (#3 → #4 → #5)}&quot;</span>
 </span></code></pre></div>
-<p>(<code>.slack.env</code> 부재 시 자동 no-op — 호출은 그대로 실행. 이하 모든 progress 동일.)</p>
 <h2 id="2-feature-1">2. feature 1건 사이클 루프<a class="headerlink" href="#2-feature-1" title="Permanent link">&para;</a></h2>
 <p>큐의 각 feature 를 순서대로 처리한다.</p>
 <h3 id="21-stateless">2.1 재개 지점 판정 (stateless) — 항상 선행<a class="headerlink" href="#21-stateless" title="Permanent link">&para;</a></h3>
@@ -4242,7 +4243,7 @@ progress 로 일원화 — 채널에 "⏸ 승인 필요" 거짓 신호 방지) �
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--message<span class="w"> </span><span class="s2">&quot;feature #{N} {slug} plan green (blocking 0·suggestion {M}·nit {K}) — 진행&quot;</span>
 </span></code></pre></div>
 <p>suggestion·nit 은 status 무관 비정지. 합의 표는 critic·planner 소유 —
- run-cycle 은 읽기만 한다 (<code>status</code> 전이는 planner 절차 10 만 수행).</p>
+ run-cycle 은 읽기만 한다 (<code>status</code> 전이는 planner 절차 9 만 수행).</p>
 </li>
 </ol>
 <h3 id="24-generator">2.4 generator<a class="headerlink" href="#24-generator" title="Permanent link">&para;</a></h3>
@@ -4426,7 +4427,7 @@ NOT_READY 재시도 소진 · plan-level 반려 · wrapper 비정상 종료 · w
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\ud074\ub9bd\ubcf4\ub4dc\uc5d0 \ubcf5\uc0ac\ub428", "clipboard.copy": "\ud074\ub9bd\ubcf4\ub4dc\ub85c \ubcf5\uc0ac", "search.result.more.one": "\uc774 \ubb38\uc11c\uc5d0\uc11c 1\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.more.other": "\uc774 \ubb38\uc11c\uc5d0\uc11c #\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.none": "\uac80\uc0c9\uc5b4\uc640 \uc77c\uce58\ud558\ub294 \ubb38\uc11c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4", "search.result.one": "1\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.other": "#\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.placeholder": "\uac80\uc0c9\uc5b4\ub97c \uc785\ub825\ud558\uc138\uc694", "search.result.term.missing": "\ud3ec\ud568\ub418\uc9c0 \uc54a\uc740 \uac80\uc0c9\uc5b4", "select.version": "\ubc84\uc804 \uc120\ud0dd"}, "version": "0.50.1"}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\ud074\ub9bd\ubcf4\ub4dc\uc5d0 \ubcf5\uc0ac\ub428", "clipboard.copy": "\ud074\ub9bd\ubcf4\ub4dc\ub85c \ubcf5\uc0ac", "search.result.more.one": "\uc774 \ubb38\uc11c\uc5d0\uc11c 1\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.more.other": "\uc774 \ubb38\uc11c\uc5d0\uc11c #\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.none": "\uac80\uc0c9\uc5b4\uc640 \uc77c\uce58\ud558\ub294 \ubb38\uc11c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4", "search.result.one": "1\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.other": "#\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.placeholder": "\uac80\uc0c9\uc5b4\ub97c \uc785\ub825\ud558\uc138\uc694", "search.result.term.missing": "\ud3ec\ud568\ub418\uc9c0 \uc54a\uc740 \uac80\uc0c9\uc5b4", "select.version": "\ubc84\uc804 \uc120\ud0dd"}, "version": "0.50.2"}</script>
     
     
       <script src="../../../assets/javascripts/bundle.79ae519e.min.js"></script>

@@ -2776,10 +2776,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#6-2-hotl-0260" class="md-nav__link">
+  <a href="#6-2-hotl" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6-2. 생성 + 보고 (질의 없음 — HOTL 0.26.0)
+        6-2. 생성 + 보고 (질의 없음 — HOTL)
       
     </span>
   </a>
@@ -4220,10 +4220,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#6-2-hotl-0260" class="md-nav__link">
+  <a href="#6-2-hotl" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6-2. 생성 + 보고 (질의 없음 — HOTL 0.26.0)
+        6-2. 생성 + 보고 (질의 없음 — HOTL)
       
     </span>
   </a>
@@ -4294,21 +4294,20 @@
 </ul>
 <hr />
 <h2 id="fail-fast">사전 확인 (fail-fast 순서)<a class="headerlink" href="#fail-fast" title="Permanent link">&para;</a></h2>
-<p><a href="https://github.com/dealicious-inc/deali-skills-plugin/blob/main/dp-skills/skills/context/shared/preamble.md">preamble.md</a> 의 <strong>P-1, P0, P1</strong> 을 수행하되,
-아래 순서를 따른다 — <strong>진입 게이트를 통과한 뒤에만 비용이 드는 P-1·P0 을
+<p><a href="https://github.com/dealicious-inc/deali-skills-plugin/blob/main/dp-skills/skills/context/shared/preamble.md">preamble.md</a> 의 <strong>P0, P1</strong> 을 수행하되,
+아래 순서를 따른다 — <strong>진입 게이트를 통과한 뒤에만 비용이 드는 P0 을
 수행한다</strong>:</p>
 <ol>
 <li>수행 절차 <strong>1 (인자 검증)</strong> — Read 없이 즉시 판정. <code>off</code> 면 1-A 로 분기.</li>
 <li><strong>P1</strong>: 팀 이름 <code>{TEAM}</code> 획득 (<code>workspace/TEAM.md</code> 1회 Read).</li>
 <li>수행 절차 <strong>2 (활성 project 확인)</strong> — STATE.md 1회 Read 게이트.</li>
 <li>게이트 통과 후에만:</li>
-<li><strong>P-1</strong>: 진행 보드 선로딩 (다단계 스킬).</li>
 <li><strong>P0</strong>: 컨텍스트의 <code>MEMORY.md</code> 인덱스에서 인자의 Jira 키·주변 키워드와
      관련된 메모를 가려 본문을 Read 하여 과거 동일·유사 결함 처리 이력을
      컨텍스트에 반영.</li>
 </ol>
 <p>게이트에서 종료가 확정된 호출(인자 없음·형식 오류·활성 project 없음)에는
-P-1·P0 을 수행하지 않는다 — 곧 종료할 호출에 todo 보드·메모 Read 비용을
+P0 을 수행하지 않는다 — 곧 종료할 호출에 메모 Read 비용을
 쓰지 않는다.</p>
 <hr />
 <h2 id="_1">수행 절차<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
@@ -4478,7 +4477,7 @@ project 에 분산되면 추적이 어렵다.</p>
 경우(재작업)를 대비해, 기존 동일 base 브랜치(local + remote)를 조사하여 suffix
 최댓값 + 1 의 <code>fix/{KEY}-{N+1}</code> 로 충돌을 피한다 — 조사 명령·suffix 결정 예시:
 <a href="https://github.com/dealicious-inc/deali-skills-plugin/blob/main/dp-skills/skills/qa/references/branch-naming.md"><code>references/branch-naming.md</code></a>.</p>
-<h4 id="6-2-hotl-0260">6-2. 생성 + 보고 (질의 없음 — HOTL 0.26.0)<a class="headerlink" href="#6-2-hotl-0260" title="Permanent link">&para;</a></h4>
+<h4 id="6-2-hotl">6-2. 생성 + 보고 (질의 없음 — HOTL)<a class="headerlink" href="#6-2-hotl" title="Permanent link">&para;</a></h4>
 <p>결정된 브랜치명으로 <code>git checkout -b {branch}</code> 를 <strong>질의 없이 실행</strong>하고 1줄
 보고한다. 분기점 (현재 HEAD 의 브랜치명·short SHA) 을 반드시 포함한다 —
 잘못된 base 에서 분기했음을 사용자가 즉시 인지하고 개입할 수 있도록 (둘째
@@ -4572,7 +4571,7 @@ project 에 분산되면 추적이 어렵다.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\ud074\ub9bd\ubcf4\ub4dc\uc5d0 \ubcf5\uc0ac\ub428", "clipboard.copy": "\ud074\ub9bd\ubcf4\ub4dc\ub85c \ubcf5\uc0ac", "search.result.more.one": "\uc774 \ubb38\uc11c\uc5d0\uc11c 1\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.more.other": "\uc774 \ubb38\uc11c\uc5d0\uc11c #\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.none": "\uac80\uc0c9\uc5b4\uc640 \uc77c\uce58\ud558\ub294 \ubb38\uc11c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4", "search.result.one": "1\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.other": "#\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.placeholder": "\uac80\uc0c9\uc5b4\ub97c \uc785\ub825\ud558\uc138\uc694", "search.result.term.missing": "\ud3ec\ud568\ub418\uc9c0 \uc54a\uc740 \uac80\uc0c9\uc5b4", "select.version": "\ubc84\uc804 \uc120\ud0dd"}, "version": "0.50.1"}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\ud074\ub9bd\ubcf4\ub4dc\uc5d0 \ubcf5\uc0ac\ub428", "clipboard.copy": "\ud074\ub9bd\ubcf4\ub4dc\ub85c \ubcf5\uc0ac", "search.result.more.one": "\uc774 \ubb38\uc11c\uc5d0\uc11c 1\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.more.other": "\uc774 \ubb38\uc11c\uc5d0\uc11c #\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.none": "\uac80\uc0c9\uc5b4\uc640 \uc77c\uce58\ud558\ub294 \ubb38\uc11c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4", "search.result.one": "1\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.other": "#\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.placeholder": "\uac80\uc0c9\uc5b4\ub97c \uc785\ub825\ud558\uc138\uc694", "search.result.term.missing": "\ud3ec\ud568\ub418\uc9c0 \uc54a\uc740 \uac80\uc0c9\uc5b4", "select.version": "\ubc84\uc804 \uc120\ud0dd"}, "version": "0.50.2"}</script>
     
     
       <script src="../../../assets/javascripts/bundle.79ae519e.min.js"></script>

@@ -3801,6 +3801,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#v0502" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v0.50.2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v0501" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4352,6 +4363,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#v0502" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v0.50.2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v0501" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4896,6 +4918,13 @@
 체크아웃은 해당 폴더에서 <code>--scope project</code> 로 따로</strong> 갱신해야 합니다.
 적용에는 재시작이 필요합니다.</p>
 </div>
+<h2 id="v0502">v0.50.2<a class="headerlink" href="#v0502" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Slack 알림은 설정한 프로젝트에서만 호출합니다</strong> — <code>.slack.env</code> 가 없는 프로젝트에서도 planner·evaluator·run-cycle 이 매번 알림 명령을 실행했습니다 (보내지는 않음). 이제 설정이 있을 때만 실행합니다. 설정을 추가하면 다음 호출부터 알림이 갑니다</li>
+<li><strong><code>@ag-planner-critic</code> 이 검사 규칙을 찾으려고 도구 소스를 열지 않아도 됩니다</strong> — <code>critic-lint</code> 의 검사 규칙을 에이전트 본문에 적었습니다. 검사 자체는 그대로입니다</li>
+<li><strong>결과에 영향이 없는 형식 단계 두 가지를 뺐습니다</strong> — planner 의 <code>handoff-quality</code> 보조 평가와, 스킬이 시작할 때 진행 보드 도구를 미리 불러오던 절차입니다. 진행 목록 표시는 Claude Code 기본 동작을 따릅니다. 계획은 변경 파일을 경로까지 적습니다</li>
+<li>critic 역할 문구를 "납득하기 전에는 통과시키지 않되" 로 바로잡았습니다 (뜻이 반대로 읽히던 문장). 본문에 남아 있던 지난 버전 서사도 걷어냈습니다. critic·evaluator 검증과 승인 절차는 바뀌지 않습니다</li>
+</ul>
 <h2 id="v0501">v0.50.1<a class="headerlink" href="#v0501" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong><code>@ag-planner-critic</code> 를 건너뛰려면 사용자 승인이 필요하다는 점이 설명에도 드러납니다</strong> — 에이전트 설명이 "Planner 와 Generator 사이에서 선택적으로 호출" 이라, planner 안내 (건너뛰려면 사용자 승인) · run-cycle (필수) 과 어긋나 있었습니다. 설명을 "Generator 전에 호출, 건너뛰려면 사용자 승인" 으로 맞췄습니다. 동작은 바뀌지 않습니다</li>
@@ -5204,7 +5233,7 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.suggest", "search.highlight"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\ud074\ub9bd\ubcf4\ub4dc\uc5d0 \ubcf5\uc0ac\ub428", "clipboard.copy": "\ud074\ub9bd\ubcf4\ub4dc\ub85c \ubcf5\uc0ac", "search.result.more.one": "\uc774 \ubb38\uc11c\uc5d0\uc11c 1\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.more.other": "\uc774 \ubb38\uc11c\uc5d0\uc11c #\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.none": "\uac80\uc0c9\uc5b4\uc640 \uc77c\uce58\ud558\ub294 \ubb38\uc11c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4", "search.result.one": "1\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.other": "#\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.placeholder": "\uac80\uc0c9\uc5b4\ub97c \uc785\ub825\ud558\uc138\uc694", "search.result.term.missing": "\ud3ec\ud568\ub418\uc9c0 \uc54a\uc740 \uac80\uc0c9\uc5b4", "select.version": "\ubc84\uc804 \uc120\ud0dd"}, "version": "0.50.1"}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.suggest", "search.highlight"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\ud074\ub9bd\ubcf4\ub4dc\uc5d0 \ubcf5\uc0ac\ub428", "clipboard.copy": "\ud074\ub9bd\ubcf4\ub4dc\ub85c \ubcf5\uc0ac", "search.result.more.one": "\uc774 \ubb38\uc11c\uc5d0\uc11c 1\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.more.other": "\uc774 \ubb38\uc11c\uc5d0\uc11c #\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.none": "\uac80\uc0c9\uc5b4\uc640 \uc77c\uce58\ud558\ub294 \ubb38\uc11c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4", "search.result.one": "1\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.other": "#\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.placeholder": "\uac80\uc0c9\uc5b4\ub97c \uc785\ub825\ud558\uc138\uc694", "search.result.term.missing": "\ud3ec\ud568\ub418\uc9c0 \uc54a\uc740 \uac80\uc0c9\uc5b4", "select.version": "\ubc84\uc804 \uc120\ud0dd"}, "version": "0.50.2"}</script>
     
     
       <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>

@@ -3929,7 +3929,7 @@
 <p><strong>부분 로드 (권장)</strong> — <code>files_to_read</code> <strong>밖</strong>의 상세가 더 필요할 때만 적용한다 (목록 항목을 부분 로드로 대신하지 않는다). <code>context-search.py</code> 로 섹션을 조회해 라인 범위만 Read 한다 (로드 힌트 <code>[검색]</code> 참조). 이미 로드한 파일을 다시 통째로 Read 하지 않는다.
    - <code>focus</code> 값이 있으면 검토 관점에 반영 (관련 체크 항목 추가·비중 상향). 또한 step 3 의 <strong>[focus 게이트]</strong> 입력 — 본문을 결정·금지·우선순위 항목 단위로 분해해 둔다.
    - <code>hints</code> 내용을 본 세션 컨텍스트로 주입. 첫 항목이 <code>[역할] ...</code> 이면 본 wrapper 의 페르소나이므로 모든 후속 검토·반려 판정의 stance 로 채택한다.
-   - <code>tdd</code> / <code>mode</code> / <code>domain</code> / <code>project_phase</code> / <code>work_mode</code> 값을 이후 분기에 사용 (<code>analyzed</code> 는 분기 필드가 아니라 보고용).</p>
+   - <code>tdd</code> / <code>mode</code> / <code>domain</code> / <code>project_phase</code> / <code>work_mode</code> / <code>slack</code> 값을 이후 분기에 사용 (<code>analyzed</code> 는 분기 필드가 아니라 보고용).</p>
 </blockquote>
 <p><strong>도메인 판정 실패 (<code>domain: null</code>)</strong> → 사용자 확인 후 scope/rules 수동 Read. 확정값은 <strong>세션 한정</strong> — <code>.agent-state.yml</code> 에 기록하지 않는다 (기록 주체는 <code>/dp-skills:analyze</code>·<code>/dp-skills:create-feature</code> 뿐).</p>
 <p><strong>상태·유형 카테고리 부분 로드 (상태 전환이 포함된 기능일 때만, 2단계):</strong> orchestrate 결과와 별도로 수행한다. 대상은 팀 MANIFEST 가 선언한 상태 카테고리 (예: <code>enums</code>). 팀이 목차 파일을 운영하지 않으면 이 블록 생략:</p>
@@ -4065,7 +4065,7 @@
 <p><strong>metrics.domain_impact</strong> 는 참고 지표 (gate 아님). 판정 기준·기록 절차 SSOT:
    <a href="https://github.com/dealicious-inc/deali-skills-plugin/blob/main/dp-skills/skills/context/lifecycle/knowledge-sync.md"><code>knowledge-sync.md</code></a>.
    <code>status: READY</code> + <code>detected</code> 시 <strong>REPORT 출력 직후 (step 8 진행 전)</strong> knowledge-sync.md § 수동 사이클의
-   "도메인 지식 환류 제안" 안내 블록을 <strong>반드시</strong> 출력한다 (생략 금지 — step 9 Slack 과 동급 의무) — 기록 여부는 사용자가 결정.
+   "도메인 지식 환류 제안" 안내 블록을 출력한다 — 기록 여부는 사용자가 결정하므로, 블록이 빠지면 결정할 기회가 사라진다.
    <code>NOT_READY</code> + <code>detected</code> 면 안내 블록을 띄우지 않는다 — REPORT 에 기록만 하고
    재작업 후 <code>READY</code> 재평가에서 질의한다 (변경 미확정).</p>
 <p><strong>[필수] REPORT 파일 저장</strong> — chat 출력 직후 동일 REPORT 블록을 <code>workspace/{TEAM}/projects/{PROJECT}/features/NN-{slug}.eval.md</code> 에 Write 한다. plan.md 와 짝을 이루는 시계열 산출물:</p>
@@ -4093,7 +4093,7 @@
 </span></code></pre></div>
 <p>exit 0 = PASS, exit 1 = FAIL 또는 REPORT 부재.</p>
 <ol>
-<li><strong>[조건부 필수] Slack 작업 완료 알림</strong> — <code>status: READY</code> 인 경우 아래 Bash 명령을 1회 실행한다:</li>
+<li><strong>[조건부 필수] Slack 작업 완료 알림</strong> — <code>status: READY</code> 이고 step 1 JSON 의 <code>slack</code> 이 <code>true</code> 면 아래 Bash 명령을 1회 실행한다 (<code>false</code> 면 알림 미설정이므로 생략):</li>
 </ol>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>python3<span class="w"> </span><span class="si">${</span><span class="nv">CLAUDE_PLUGIN_ROOT</span><span class="si">}</span>/tools/slack-notify.py<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>--event<span class="w"> </span><span class="nb">complete</span><span class="w"> </span><span class="se">\</span>
@@ -4101,7 +4101,7 @@
 </span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--feature-id<span class="w"> </span><span class="o">{</span>feature번호<span class="o">}</span>
 </span></code></pre></div>
 <ul>
-<li>이 Bash 호출은 step 8 동기화 검증 직후에 한다. 프로젝트에 <code>.slack.env</code> 가 없거나 <code>SLACK_WEBHOOK_URL</code> 이 비어있어도 호출은 실행한다 — notifier 가 자동 no-op 로 처리하며, 향후 설정 활성화 시 추가 작업 없이 알림이 복원된다.</li>
+<li>이 Bash 호출은 step 8 동기화 검증 직후에 한다.</li>
 <li><code>status: NOT_READY</code> 인 경우에는 호출하지 않는다.</li>
 <li>호출 결과를 사용자에게 보고할 필요 없음. stderr 에 실패 경고가 나오면 원문만 그대로 전달.</li>
 </ul>
@@ -4166,7 +4166,7 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\ud074\ub9bd\ubcf4\ub4dc\uc5d0 \ubcf5\uc0ac\ub428", "clipboard.copy": "\ud074\ub9bd\ubcf4\ub4dc\ub85c \ubcf5\uc0ac", "search.result.more.one": "\uc774 \ubb38\uc11c\uc5d0\uc11c 1\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.more.other": "\uc774 \ubb38\uc11c\uc5d0\uc11c #\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.none": "\uac80\uc0c9\uc5b4\uc640 \uc77c\uce58\ud558\ub294 \ubb38\uc11c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4", "search.result.one": "1\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.other": "#\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.placeholder": "\uac80\uc0c9\uc5b4\ub97c \uc785\ub825\ud558\uc138\uc694", "search.result.term.missing": "\ud3ec\ud568\ub418\uc9c0 \uc54a\uc740 \uac80\uc0c9\uc5b4", "select.version": "\ubc84\uc804 \uc120\ud0dd"}, "version": "0.50.1"}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\ud074\ub9bd\ubcf4\ub4dc\uc5d0 \ubcf5\uc0ac\ub428", "clipboard.copy": "\ud074\ub9bd\ubcf4\ub4dc\ub85c \ubcf5\uc0ac", "search.result.more.one": "\uc774 \ubb38\uc11c\uc5d0\uc11c 1\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.more.other": "\uc774 \ubb38\uc11c\uc5d0\uc11c #\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.none": "\uac80\uc0c9\uc5b4\uc640 \uc77c\uce58\ud558\ub294 \ubb38\uc11c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4", "search.result.one": "1\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.other": "#\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.placeholder": "\uac80\uc0c9\uc5b4\ub97c \uc785\ub825\ud558\uc138\uc694", "search.result.term.missing": "\ud3ec\ud568\ub418\uc9c0 \uc54a\uc740 \uac80\uc0c9\uc5b4", "select.version": "\ubc84\uc804 \uc120\ud0dd"}, "version": "0.50.2"}</script>
     
     
       <script src="../../../assets/javascripts/bundle.79ae519e.min.js"></script>
