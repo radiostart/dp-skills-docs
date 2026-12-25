@@ -3801,6 +3801,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#v0503" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v0.50.3
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v0502" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4363,6 +4374,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#v0503" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v0.50.3
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v0502" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4918,6 +4940,12 @@
 체크아웃은 해당 폴더에서 <code>--scope project</code> 로 따로</strong> 갱신해야 합니다.
 적용에는 재시작이 필요합니다.</p>
 </div>
+<h2 id="v0503">v0.50.3<a class="headerlink" href="#v0503" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>worktree 에서도 프로젝트 상태를 읽습니다</strong> — <code>TEAM.md</code>·<code>STATE.md</code>·<code>projects/</code> 는 git 추적 대상이 아니라 새 worktree 에 없어서, 에이전트의 첫 로드가 "<code>workspace/TEAM.md</code> 없음" 으로 실패했습니다. 이제 worktree 에 상태가 없으면 원본 체크아웃의 <code>projects/</code>·<code>issues/</code> 를 읽고, <code>context/</code> 와 소스는 worktree 것을 씁니다. <strong>계획·검증 결과도 원본의 <code>workspace/</code> 에 저장됩니다.</strong> 읽은 프로젝트가 맡은 작업과 다르면 에이전트가 진행하지 않고 보고합니다. worktree 에 자체 상태가 있으면 그것이 우선이고, 따로 clone 한 체크아웃은 그대로입니다</li>
+<li><strong>에이전트가 역할 문구를 실제로 받습니다</strong> — planner·critic·generator·evaluator 의 역할 문구 (<code>identity.yml</code>) 가 에이전트에게 전달되지 않고 있었습니다. critic·evaluator 의 문구가 엄격한 편이라 지적이나 반려가 늘 수 있습니다</li>
+<li>worktree 세션이 원본의 기존 프로젝트 파일을 절대 경로로 덮어쓰거나 지우는 경우도 보호 훅이 막습니다</li>
+</ul>
 <h2 id="v0502">v0.50.2<a class="headerlink" href="#v0502" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Slack 알림은 설정한 프로젝트에서만 호출합니다</strong> — <code>.slack.env</code> 가 없는 프로젝트에서도 planner·evaluator·run-cycle 이 매번 알림 명령을 실행했습니다 (보내지는 않음). 이제 설정이 있을 때만 실행합니다. 설정을 추가하면 다음 호출부터 알림이 갑니다</li>
@@ -5233,7 +5261,7 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.suggest", "search.highlight"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\ud074\ub9bd\ubcf4\ub4dc\uc5d0 \ubcf5\uc0ac\ub428", "clipboard.copy": "\ud074\ub9bd\ubcf4\ub4dc\ub85c \ubcf5\uc0ac", "search.result.more.one": "\uc774 \ubb38\uc11c\uc5d0\uc11c 1\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.more.other": "\uc774 \ubb38\uc11c\uc5d0\uc11c #\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.none": "\uac80\uc0c9\uc5b4\uc640 \uc77c\uce58\ud558\ub294 \ubb38\uc11c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4", "search.result.one": "1\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.other": "#\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.placeholder": "\uac80\uc0c9\uc5b4\ub97c \uc785\ub825\ud558\uc138\uc694", "search.result.term.missing": "\ud3ec\ud568\ub418\uc9c0 \uc54a\uc740 \uac80\uc0c9\uc5b4", "select.version": "\ubc84\uc804 \uc120\ud0dd"}, "version": "0.50.2"}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.suggest", "search.highlight"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\ud074\ub9bd\ubcf4\ub4dc\uc5d0 \ubcf5\uc0ac\ub428", "clipboard.copy": "\ud074\ub9bd\ubcf4\ub4dc\ub85c \ubcf5\uc0ac", "search.result.more.one": "\uc774 \ubb38\uc11c\uc5d0\uc11c 1\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.more.other": "\uc774 \ubb38\uc11c\uc5d0\uc11c #\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.none": "\uac80\uc0c9\uc5b4\uc640 \uc77c\uce58\ud558\ub294 \ubb38\uc11c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4", "search.result.one": "1\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.other": "#\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.placeholder": "\uac80\uc0c9\uc5b4\ub97c \uc785\ub825\ud558\uc138\uc694", "search.result.term.missing": "\ud3ec\ud568\ub418\uc9c0 \uc54a\uc740 \uac80\uc0c9\uc5b4", "select.version": "\ubc84\uc804 \uc120\ud0dd"}, "version": "0.50.3"}</script>
     
     
       <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
