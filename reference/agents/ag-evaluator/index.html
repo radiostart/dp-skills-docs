@@ -3955,8 +3955,15 @@
    - <strong>REPORT 필드 매핑 (issue)</strong>: <code>feature:</code> → <code>{이슈명}</code>, <code>phase:</code> → <code>issue</code> (step 1 의 <code>project_phase</code> 는 development 고정값이므로 그대로 쓰지 않는다 — work_mode 가 SSOT).
    - <strong>비적용 스텝</strong>: step 4 (agents/evaluator.md 체크박스 — 이슈엔 agents/ 없음)·step 5 (project.md 목표 <code>[x]</code>)·step 6 (에이전트 간 전달사항) 은 건너뛴다 — 유령 파일·폴더를 만들지 않는다. step 8 동기화 검증은 "REPORT ↔ issue.md <code>## 조치</code> 기입" 대조로 대체한다. step 9 Slack 은 <code>--feature-id {이슈명}</code> 으로 호출한다 (이슈 Slack 미지원 — notifier 자동 no-op, 호출 유지).</p>
 <p><strong>[필수] 대상 feature 확정</strong> — 호출자 프롬프트 또는 <code>.focus.md</code> 에서 feature 번호·slug 를 확보한다 (<code>/dp-skills:run-cycle</code> 은 §2.5 에서 명시한다). 명시가 없으면 <strong>plan-target.md § 1 의 Bash 명령으로</strong> 후보를 조사한다.</p>
-<p><strong>조사·집계 규약 SSOT</strong>: <a href="https://github.com/dealicious-inc/deali-skills-plugin/blob/main/dp-skills/skills/context/shared/plan-target.md"><code>plan-target.md</code></a> 를 Read 하고 그대로 적용한다 — 모드별 조사 명령 · 셸 글롭 금지 · <code>.plan.critic*</code> 제외 · 대응 <code>.eval.md</code> 가 <code>READY</code> 인 plan 제외 · <code>.r{N}</code> 최대값 1 개. 직접 재판정하지 않는다. <code>NOT_READY</code> 인 feature 는 <strong>재평가 대상</strong>이므로 후보로 남는다.</p>
+<p><strong>조사·집계 규약 SSOT</strong>: <a href="https://github.com/dealicious-inc/deali-skills-plugin/blob/main/dp-skills/skills/context/shared/plan-target.md"><code>plan-target.md</code></a> 를 Read 하고 그대로 적용한다 — 모드별 조사 명령 · 셸 글롭 금지 · <code>.plan.critic*</code> 제외 · 대응 <code>.eval.md</code> 가 <code>READY</code> 인 plan 제외 · <code>.r{N}</code> 최대값 1 개. 직접 재판정하지 않는다. <code>NOT_READY</code> · <code>BATCH_READY</code> 인 feature 는 <strong>재평가 대상</strong>이므로 후보로 남는다.</p>
 <p>판정: 후보 1 개 → 그 feature 로 확정 + "이 feature 를 평가합니다: #NN {slug}" 명시. 후보 2 개 이상 → 목록을 보여주고 1 개 선택 요청 후 <strong>종료</strong>. 후보 0 개 → 대상 폴더가 존재하면 <strong>보고 후 종료</strong> (평가 대상을 특정할 수 없음), 폴더 자체가 없는 프로젝트면 본 확정을 생략하고 <code>project.md</code> 목표 기준으로 검토한다 (이 경우 step 7 의 <code>.eval.md</code> 저장 대상도 없으므로 chat REPORT 만 낸다). 대상을 추정해 평가하면 다른 feature 의 <code>.eval.md</code> 를 덮어쓰고 <code>project.md</code> 체크박스도 오귀속된다.</p>
+<p><strong>[배치 평가] 호출자가 feature 의 일부만 평가하라고 범위를 준 경우</strong> (예: "배치 1 — 스텝 1~4", "PR-A — 스텝 1~12") 에만 적용한다. 범위 지정이 없으면 feature 전체를 평가한다 — 미구현 스텝이 있다고 스스로 배치 평가로 바꾸지 않는다.
+   - 이전 <code>.eval.md</code> 가 있으면 먼저 Read 한다. 거기 남은 <code>issues_to_fix</code> 가 이번 변경에서 해소됐는지 확인한다 (저장할 때 덮어쓰므로 지금 읽지 않으면 사라진다). 해소되지 않은 항목은 이번 REPORT 로 옮긴다.
+   - 모든 gate 를 <strong>지정된 범위 기준</strong>으로 판정한다. 범위 밖 스텝이 미구현인 것은 결함이 아니다 — gate fail 이나 <code>issues_to_fix</code> 로 올리지 않고 REPORT 의 <code>batch</code> 에 남은 것으로 적는다.
+   - 범위 안에 gate fail 이나 Critical·Major 결함이 있으면 <code>NOT_READY</code>. 없고 남은 스텝이나 아직 못 돌린 검증 (예: 사용자가 돌릴 통합 테스트) 이 있으면 <code>BATCH_READY</code>.
+   - 지정된 범위가 끝나면 feature 에 남는 것이 없는 <strong>마지막 배치</strong>는 feature 전체 요구사항으로 판정하고 <code>READY</code> / <code>NOT_READY</code> 를 쓴다. 앞 배치가 통과했다는 이유로 전체 확인을 건너뛰지 않는다.
+   - phase=qa · work_mode=issue 는 결함 1건이 단위이므로 배치 평가를 쓰지 않는다.
+   - <code>BATCH_READY</code> 는 완료가 아니다 — step 4 는 이번 범위만으로 확인이 끝난 항목만 <code>[x]</code> 로 바꾸고, step 5 (project.md 목표) 와 step 9 (Slack) 는 하지 않는다.</p>
 <ol>
 <li>모드별 검증 (step 1 JSON 의 <code>tdd</code>·<code>mode</code> 값). 절차 매핑:</li>
 </ol>
@@ -4026,7 +4033,7 @@
    phase == qa (결함 수정 모드) 에서도 동일하게 적용한다.</p>
 <ol>
 <li><strong>[필수]</strong> 검토가 끝나면 <strong>반드시</strong> Edit 툴로 <code>workspace/{TEAM}/projects/{PROJECT}/agents/evaluator.md</code>의 <strong>대상 feature 항목</strong> (<code>#NN</code> 태그 — <code>#14·#15</code> 처럼 복수면 대상이 포함된 줄) 과 <strong>태그 없는 공통 항목</strong>을 검토 결과에 따라 <code>[x]</code>(통과) / <code>[ ]</code>(미통과)로 업데이트한다. 다른 feature 로만 태그된 항목은 이번 평가 대상이 아니므로 건드리지 않는다 — 파일·구간 전체를 한 번에 치환하는 토글 (<code>sed 's/- \[ \]/- [x]/'</code>·<code>.replace('- [ ]', '- [x]')</code>) 금지 (보지 않은 다른 feature 항목이 검증 없이 뒤집힌다 — 실사용 22건 중 2건). 검토 결과를 텍스트로만 보고하고 체크박스를 수정하지 않는 것은 금지한다. <strong>체크박스 토글 외에는 이 파일에 쓰지 않는다</strong> — 검증 리포트·로그·요약 본문을 append 하는 것 금지 (리포트 저장처는 step 7 의 <code>.eval.md</code> <strong>단독</strong>). 이 파일은 매 wrapper 호출마다 로드되므로 append 가 누적되면 호출당 수만 토큰이 낭비된다 (원장화되면 doctor 가 WARN 으로 감지 — 214KB 까지 커진 실사례가 있다).</li>
-<li>전 항목 통과 시 Edit 툴로 <code>workspace/{TEAM}/projects/{PROJECT}/project.md</code>의 해당 목표를 <code>[x]</code>로 변경한다.</li>
+<li>전 항목 통과 시 (<code>READY</code> 만 — <code>BATCH_READY</code> 는 제외) Edit 툴로 <code>workspace/{TEAM}/projects/{PROJECT}/project.md</code>의 해당 목표를 <code>[x]</code>로 변경한다.</li>
 <li><strong>[전달사항]</strong> 다음 feature에 영향을 줄 수 있는 사항이 있으면, <code>project.md</code>의 <code>## 에이전트 간 전달사항</code> 섹션에 항목을 추가한다. 해당 섹션이 없으면 생성한다.</li>
 <li>형식: <code>- [ ] {내용} (from #{완료 feature 번호})</code></li>
 <li>예: <code>- [ ] order_service에 validate 추가됨 → #11에서 참조 필요 (from #10)</code></li>
@@ -4034,27 +4041,28 @@
 <li><strong>[필수] VERIFICATION REPORT 출력</strong> — 메시지 끝에 아래 블록을 그대로 붙인다. 체크박스(step 4) 는 상세 기록, REPORT 는 요약이며 <code>status: READY</code> 는 전 gate pass + project.md <code>[x]</code> 완료와 동치. gate 별 skip 허용 조건은 아래 <strong>gate 매핑</strong> 이 SSOT — 템플릿 주석만 보고 skip 을 판정하지 않는다.</li>
 </ol>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>## VERIFICATION REPORT
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>- status: READY | NOT_READY
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>- status: READY | BATCH_READY | NOT_READY
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>- feature: #NN {title}
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>- mode: {red_contract | characterize | standard}
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>- phase: {development | qa | issue}
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>- gates:
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  - requirements:     pass | fail — {근거 경로:라인 or feature 파일 섹션}
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  - tdd_evidence:     pass | fail | skip — {.plan.md 스텝 범위 증거}
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  - capture_lockdown: pass | fail | skip — {git diff --stat {source_root} 결과}
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>  - test_run:         pass | fail | skip — {명령 + exit code}
-</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  - scope:            pass | fail — {.focus.md 범위 내}
-</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  - focus:            pass | fail | skip — {항목 N/M 반영 + 미반영 항목 요약, .focus.md 없으면 skip}
-</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>  - open_questions:   pass | fail | skip — {(d) 임의결정 없음 / Major 이슈 / Open Questions 섹션 없으면 skip}
-</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>  - drift:            none | detected — {drift-protocol A/B, detected 시 보고 링크. 3건 이상이면 `(count: N) — 일괄 정리 권장` 첨부}
-</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>- metrics:
-</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>  - coverage: {before%→after% / skip — coverage_command 미설정 또는 측정 실패}
-</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>  - domain_impact: none | detected | skip — {유형}: {요약} → {대상 문서} (항목 `;` 구분, skip 은 — domain: null 명시)
-</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>- issues_to_fix:
-</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>  - [severity] {요약} — {파일:라인}
-</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>- next: {다음 feature 후보 or null}
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>- batch: {평가 범위} — 남음: {남은 스텝·검증}   ← BATCH_READY 필수, READY 에는 쓰지 않는다
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>- mode: {red_contract | characterize | standard}
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>- phase: {development | qa | issue}
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>- gates:
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  - requirements:     pass | fail — {근거 경로:라인 or feature 파일 섹션}
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  - tdd_evidence:     pass | fail | skip — {.plan.md 스텝 범위 증거}
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>  - capture_lockdown: pass | fail | skip — {git diff --stat {source_root} 결과}
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  - test_run:         pass | fail | skip — {명령 + exit code}
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  - scope:            pass | fail — {.focus.md 범위 내}
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>  - focus:            pass | fail | skip — {항목 N/M 반영 + 미반영 항목 요약, .focus.md 없으면 skip}
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>  - open_questions:   pass | fail | skip — {(d) 임의결정 없음 / Major 이슈 / Open Questions 섹션 없으면 skip}
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>  - drift:            none | detected — {drift-protocol A/B, detected 시 보고 링크. 3건 이상이면 `(count: N) — 일괄 정리 권장` 첨부}
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>- metrics:
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>  - coverage: {before%→after% / skip — coverage_command 미설정 또는 측정 실패}
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>  - domain_impact: none | detected | skip — {유형}: {요약} → {대상 문서} (항목 `;` 구분, skip 은 — domain: null 명시)
+</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>- issues_to_fix:
+</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>  - [severity] {요약} — {파일:라인}
+</span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>- next: {다음 feature 후보 or null}
 </span></code></pre></div>
-<p>gate 의 판정 근거는 <a href="https://github.com/dealicious-inc/deali-skills-plugin/blob/main/dp-skills/skills/context/shared/guardrails.md"><code>guardrails.md</code></a> § 기본 판정 축 을 따른다. <code>status: NOT_READY</code> 인 경우 <code>issues_to_fix</code> 최소 1 항목. <code>status: READY</code> 인 경우 <code>issues_to_fix</code> 는 <code>- none</code> 으로 명시. 예시: <a href="https://github.com/dealicious-inc/deali-skills-plugin/blob/main/dp-skills/skills/context/shared/messages.md"><code>messages.md</code></a> § <code>verification_report_example</code>.</p>
+<p>gate 의 판정 근거는 <a href="https://github.com/dealicious-inc/deali-skills-plugin/blob/main/dp-skills/skills/context/shared/guardrails.md"><code>guardrails.md</code></a> § 기본 판정 축 을 따른다. <code>status: NOT_READY</code> 인 경우 <code>issues_to_fix</code> 최소 1 항목. <code>status: READY</code> 인 경우 <code>issues_to_fix</code> 는 <code>- none</code> 으로 명시. <code>status: BATCH_READY</code> 는 [배치 평가] 에서만 쓰고, 다음 배치에서 고칠 Minor·Nit 만 <code>issues_to_fix</code> 에 남길 수 있다. 예시: <a href="https://github.com/dealicious-inc/deali-skills-plugin/blob/main/dp-skills/skills/context/shared/messages.md"><code>messages.md</code></a> § <code>verification_report_example</code>.</p>
 <p><strong>gate 매핑:</strong>
    - <code>phase</code> — step 1 의 <code>project_phase</code> 값을 그대로 기록 (<code>verify-report-lint.py</code> 가 qa 의 test_run 오버라이드 판정에 사용). <strong>예외 — work_mode=issue 면 <code>issue</code> 로 기록</strong> (이슈 수정 모드 블록 SSOT — project_phase 는 development 고정값이라 그대로 쓰면 test_run 오버라이드가 풀린다).
    - <code>tdd_evidence</code> — <code>mode:characterize</code> 에서는 <code>[Captured]</code> 증거 4 라인 존재 여부. <code>tdd: true</code> 에서는 <code>[Red] + [Green]</code> 증거. 둘 다 아니면 skip.
@@ -4066,7 +4074,7 @@
    <a href="https://github.com/dealicious-inc/deali-skills-plugin/blob/main/dp-skills/skills/context/lifecycle/knowledge-sync.md"><code>knowledge-sync.md</code></a>.
    <code>status: READY</code> + <code>detected</code> 시 <strong>REPORT 출력 직후 (step 8 진행 전)</strong> knowledge-sync.md § 수동 사이클의
    "도메인 지식 환류 제안" 안내 블록을 출력한다 — 기록 여부는 사용자가 결정하므로, 블록이 빠지면 결정할 기회가 사라진다.
-   <code>NOT_READY</code> + <code>detected</code> 면 안내 블록을 띄우지 않는다 — REPORT 에 기록만 하고
+   <code>NOT_READY</code>·<code>BATCH_READY</code> + <code>detected</code> 면 안내 블록을 띄우지 않는다 — REPORT 에 기록만 하고
    재작업 후 <code>READY</code> 재평가에서 질의한다 (변경 미확정).</p>
 <p><strong>[필수] REPORT 파일 저장</strong> — chat 출력 직후 동일 REPORT 블록을 <code>workspace/{TEAM}/projects/{PROJECT}/features/NN-{slug}.eval.md</code> 에 Write 한다. plan.md 와 짝을 이루는 시계열 산출물:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>&gt; evaluated_at: {ISO-8601 timestamp UTC}
@@ -4085,6 +4093,7 @@
 </ul>
 </li>
 <li><code>status: NOT_READY</code> 인데 모든 체크박스가 <code>[x]</code> 이면 동일 모순 — 체크박스를 <code>[ ]</code> 로 되돌리거나 REPORT 를 정정.</li>
+<li><code>status: BATCH_READY</code> 면 project.md 목표가 <code>[ ]</code> 로 남아 있어야 한다. 남은 범위에 걸린 evaluator.md 항목의 <code>[ ]</code> 는 모순이 아니다.</li>
 <li>모순 없음을 확인한 후 9번 진행.</li>
 </ol>
 <p><strong>[보조 도구] 자동 lint</strong> — REPORT 형식·일관성·mode↔gate 매핑을 결정론적으로 검증. 자기 검증 직후 보조 확인용. step 7 의 <code>.eval.md</code> 저장 직후 실행 가능:</p>
@@ -4102,7 +4111,7 @@
 </span></code></pre></div>
 <ul>
 <li>이 Bash 호출은 step 8 동기화 검증 직후에 한다.</li>
-<li><code>status: NOT_READY</code> 인 경우에는 호출하지 않는다.</li>
+<li><code>status</code> 가 <code>NOT_READY</code>·<code>BATCH_READY</code> 인 경우에는 호출하지 않는다.</li>
 <li>호출 결과를 사용자에게 보고할 필요 없음. stderr 에 실패 경고가 나오면 원문만 그대로 전달.</li>
 </ul>
 <hr />
@@ -4166,7 +4175,7 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\ud074\ub9bd\ubcf4\ub4dc\uc5d0 \ubcf5\uc0ac\ub428", "clipboard.copy": "\ud074\ub9bd\ubcf4\ub4dc\ub85c \ubcf5\uc0ac", "search.result.more.one": "\uc774 \ubb38\uc11c\uc5d0\uc11c 1\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.more.other": "\uc774 \ubb38\uc11c\uc5d0\uc11c #\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.none": "\uac80\uc0c9\uc5b4\uc640 \uc77c\uce58\ud558\ub294 \ubb38\uc11c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4", "search.result.one": "1\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.other": "#\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.placeholder": "\uac80\uc0c9\uc5b4\ub97c \uc785\ub825\ud558\uc138\uc694", "search.result.term.missing": "\ud3ec\ud568\ub418\uc9c0 \uc54a\uc740 \uac80\uc0c9\uc5b4", "select.version": "\ubc84\uc804 \uc120\ud0dd"}, "version": "0.50.3"}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\ud074\ub9bd\ubcf4\ub4dc\uc5d0 \ubcf5\uc0ac\ub428", "clipboard.copy": "\ud074\ub9bd\ubcf4\ub4dc\ub85c \ubcf5\uc0ac", "search.result.more.one": "\uc774 \ubb38\uc11c\uc5d0\uc11c 1\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.more.other": "\uc774 \ubb38\uc11c\uc5d0\uc11c #\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.none": "\uac80\uc0c9\uc5b4\uc640 \uc77c\uce58\ud558\ub294 \ubb38\uc11c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4", "search.result.one": "1\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.other": "#\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.placeholder": "\uac80\uc0c9\uc5b4\ub97c \uc785\ub825\ud558\uc138\uc694", "search.result.term.missing": "\ud3ec\ud568\ub418\uc9c0 \uc54a\uc740 \uac80\uc0c9\uc5b4", "select.version": "\ubc84\uc804 \uc120\ud0dd"}, "version": "0.51.0"}</script>
     
     
       <script src="../../../assets/javascripts/bundle.79ae519e.min.js"></script>

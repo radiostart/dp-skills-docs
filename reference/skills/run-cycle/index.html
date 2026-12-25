@@ -4168,7 +4168,7 @@ feature) 순서 자체가 판정의 일부다 — <code>.eval.md</code> 판정�
 <ol>
 <li><strong><code>.eval.md</code> 의 <code>status</code> 가 <code>READY</code></strong> — <code>status:</code> 값이 정확히 <code>READY</code> 인
    경우만 해당한다. <code>NOT_READY</code> 는 2 번 분기다 (부분 문자열 매칭으로 삼키지
-   않는다 — <code>READY</code> 는 <code>NOT_READY</code> 에 포함된다). 큐에 있다는 건 <code>project.md</code>
+   않는다 — <code>READY</code> 는 <code>NOT_READY</code>·<code>BATCH_READY</code> 에 포함된다). 큐에 있다는 건 <code>project.md</code>
    체크박스가 <code>[ ]</code> 라는 뜻이다 → <strong>사이클을 재실행하지 않는다.</strong> <code>[x]</code> 갱신만
    수행하고 §2.5 의 READY 후처리 (domain_impact 누적·게이트 이력 1줄) 를 거쳐
    다음 feature 로 넘어간다. 평가는 이미 통과했으므로 어느 단계든 재실행은 이중
@@ -4184,14 +4184,17 @@ feature) 순서 자체가 판정의 일부다 — <code>.eval.md</code> 판정�
    있으나 <code>plan-validate</code> 가 실패하는 (invalid) 경우도 본 분기로 취급한다 —
    보완 주체가 planner 이므로 §2.2 부터다.</li>
 <li>
-<p><strong>유효한 <code>.plan.md</code> 있음</strong> (<code>tools/plan-validate.py</code> 통과) <strong>+ <code>.eval.md</code> 없음</strong> →
-   재개 지점을 먼저 정한다:</p>
+<p><strong>유효한 <code>.plan.md</code> 있음</strong> (<code>tools/plan-validate.py</code> 통과) <strong>+ <code>.eval.md</code> 없음
+   (또는 <code>BATCH_READY</code>)</strong> → 재개 지점을 먼저 정한다:</p>
 </li>
 <li>
 <p>plan 스텝에 미완료 진행 흔적이 있거나 판단이 애매하면 → 재개 지점 = critic/generator</p>
 </li>
 <li>plan 전 스텝 완료 (<code>[x]</code>·[Green] 증거) + 구현이 끝난 상태 → 재개 지점 = <strong>evaluator</strong> (§2.5)</li>
 </ol>
+<p><code>BATCH_READY</code> 는 일부 스텝만 통과한 상태다. REPORT 의 <code>batch</code> 에서 남은 것을 읽어 generator 프롬프트에
+   범위로 전달한다. 남은 것이 사용자 실행 (통합 테스트 등) 뿐이면 §3 정지하고
+   그 실행을 요청한다. evaluator 는 범위를 주지 않고 feature 전체로 호출한다.</p>
 <p>그 다음 <strong>재개 게이트</strong> 를 통과시킨다 (승인 사실은 산출물에 없으므로 합의표가 증거):</p>
 <ul>
 <li><code>.plan.critic.md</code> 존재 + critic-lint 통과 + blocking 미해결 (<code>open</code>/<code>deferred</code>) 0
@@ -4278,9 +4281,9 @@ progress 로 일원화 — 채널에 "⏸ 승인 필요" 거짓 신호 방지) �
   - 재시도 카운트는 본 세션 컨텍스트로만 유지한다 (상태 파일 금지). 세션이
     끊기고 재실행되면 리셋된다 — per-session bound 로 의도된 동작.
 - <strong>wrapper 비정상 종료</strong> (REPORT 없이 끝남 — <code>orchestrate-load</code> error·<code>plan-validate</code>
-  invalid·모드 게이트 중단 등) → §3 정지. REPORT 의 <code>status</code> 는 <code>READY | NOT_READY</code>
-  둘뿐이므로 (<code>verify-report-lint.py</code> 의 <code>VALID_STATUS</code> 가 강제) 제 3 의 판정값을
-  기다리지 않는다 — 산출물이 없는 종료가 곧 이 사유다. (<code>block</code> 은
+  invalid·모드 게이트 중단 등) → §3 정지. 본 스킬은 feature 전체로 평가를 맡기므로
+  <code>status</code> 는 <code>READY | NOT_READY</code> 둘 중 하나다 — <code>BATCH_READY</code> 가 돌아오면 남은 것이
+  있다는 뜻이니 §3 정지. 다른 판정값은 기다리지 않는다 — 산출물이 없는 종료가 곧 이 사유다. (<code>block</code> 은
   <code>@ag-code-reviewer</code> 의 verdict 어휘이며 사이클 안에서는 쓰이지 않는다.)</p>
 <h2 id="3">3. 정지 정책<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
 <p>정지 사유 (HOTL): <strong>critic blocking 미해소 · 합의표 불일치 (critic-lint FAIL) ·
@@ -4427,7 +4430,7 @@ NOT_READY 재시도 소진 · plan-level 반려 · wrapper 비정상 종료 · w
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\ud074\ub9bd\ubcf4\ub4dc\uc5d0 \ubcf5\uc0ac\ub428", "clipboard.copy": "\ud074\ub9bd\ubcf4\ub4dc\ub85c \ubcf5\uc0ac", "search.result.more.one": "\uc774 \ubb38\uc11c\uc5d0\uc11c 1\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.more.other": "\uc774 \ubb38\uc11c\uc5d0\uc11c #\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.none": "\uac80\uc0c9\uc5b4\uc640 \uc77c\uce58\ud558\ub294 \ubb38\uc11c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4", "search.result.one": "1\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.other": "#\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.placeholder": "\uac80\uc0c9\uc5b4\ub97c \uc785\ub825\ud558\uc138\uc694", "search.result.term.missing": "\ud3ec\ud568\ub418\uc9c0 \uc54a\uc740 \uac80\uc0c9\uc5b4", "select.version": "\ubc84\uc804 \uc120\ud0dd"}, "version": "0.50.3"}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "content.code.copy", "content.code.annotate", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\ud074\ub9bd\ubcf4\ub4dc\uc5d0 \ubcf5\uc0ac\ub428", "clipboard.copy": "\ud074\ub9bd\ubcf4\ub4dc\ub85c \ubcf5\uc0ac", "search.result.more.one": "\uc774 \ubb38\uc11c\uc5d0\uc11c 1\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.more.other": "\uc774 \ubb38\uc11c\uc5d0\uc11c #\uac1c\uc758 \uac80\uc0c9 \uacb0\uacfc \ub354 \ubcf4\uae30", "search.result.none": "\uac80\uc0c9\uc5b4\uc640 \uc77c\uce58\ud558\ub294 \ubb38\uc11c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4", "search.result.one": "1\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.other": "#\uac1c\uc758 \uc77c\uce58\ud558\ub294 \ubb38\uc11c", "search.result.placeholder": "\uac80\uc0c9\uc5b4\ub97c \uc785\ub825\ud558\uc138\uc694", "search.result.term.missing": "\ud3ec\ud568\ub418\uc9c0 \uc54a\uc740 \uac80\uc0c9\uc5b4", "select.version": "\ubc84\uc804 \uc120\ud0dd"}, "version": "0.51.0"}</script>
     
     
       <script src="../../../assets/javascripts/bundle.79ae519e.min.js"></script>
